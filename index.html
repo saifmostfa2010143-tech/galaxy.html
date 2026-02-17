@@ -10,11 +10,10 @@
             background: #000; 
             overflow: hidden; 
             touch-action: none; 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
         }
         canvas { display: block; }
         
-        /* طبقة واجهة المستخدم فوق النجوم */
         .overlay {
             position: absolute;
             top: 50%;
@@ -22,36 +21,36 @@
             transform: translate(-50%, -50%);
             color: white;
             text-align: center;
-            pointer-events: none; /* عشان ما يمنعش اللمس عن النجوم */
+            pointer-events: none;
             user-select: none;
+            animation: fadeOut 4s forwards; 
         }
         
         .overlay h1 {
-            font-size: 3rem;
+            font-size: 4rem;
             margin: 0;
-            letter-spacing: 10px;
+            letter-spacing: 15px;
             text-transform: uppercase;
             background: linear-gradient(to right, #00f2fe, #4facfe);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            opacity: 0.8;
         }
 
-        .instruction {
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 0.9rem;
-            margin-top: 10px;
+        @keyframes fadeOut {
+            0% { opacity: 0; transform: translate(-50%, -40%); }
+            20% { opacity: 1; transform: translate(-50%, -50%); }
+            80% { opacity: 1; }
+            100% { opacity: 0; transform: translate(-50%, -60%); visibility: hidden; }
         }
     </style>
 </head>
 <body>
 
-<div class="overlay">
-    <h1>SAIF</h1>
-    <div class="instruction">المس الشاشة للتحكم في الجاذبية</div>
-</div>
+    <div class="overlay">
+        <h1>SAIF</h1>
+    </div>
 
-<canvas id="canvas"></canvas>
+    <canvas id="canvas"></canvas>
 
 <script>
     const canvas = document.getElementById('canvas');
@@ -69,7 +68,6 @@
             this.baseX = this.x;
             this.baseY = this.y;
             this.size = Math.random() * 2 + 0.5;
-            // ألوان بين الأزرق والسيان
             this.color = `hsl(${Math.random() * 40 + 180}, 100%, 70%)`;
             this.vx = Math.random() * 2 - 1;
             this.vy = Math.random() * 2 - 1;
@@ -81,12 +79,10 @@
             let distance = Math.sqrt(dx * dx + dy * dy);
             
             if (distance < 150 && mouse.active) {
-                // قوة جذب الثقب الأسود
                 let force = (150 - distance) / 150;
                 this.vx += dx * force * 0.2;
                 this.vy += dy * force * 0.2;
             } else {
-                // العودة للمكان الأصلي ببطء (Physics)
                 this.vx += (this.baseX - this.x) * 0.01;
                 this.vy += (this.baseY - this.y) * 0.01;
             }
@@ -107,7 +103,6 @@
 
     function init() {
         particles = [];
-        // زيادة عدد النجوم للشاشات الكبيرة
         const numberOfParticles = (canvas.width * canvas.height) / 1000;
         for (let i = 0; i < numberOfParticles; i++) {
             particles.push(new Particle());
@@ -117,7 +112,6 @@
     function animate() {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'; 
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        
         particles.forEach(p => {
             p.update();
             p.draw();
