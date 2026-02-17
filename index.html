@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Saif Mostafa | Space Engine</title>
+    <style>
+        body { 
+            margin: 0; 
+            background: #000; 
+            overflow: hidden; 
+            touch-action: none; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        canvas { display: block; }
+        
+        /* طبقة واجهة المستخدم فوق النجوم */
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+            pointer-events: none; /* عشان ما يمنعش اللمس عن النجوم */
+            user-select: none;
+        }
+        
+        .overlay h1 {
+            font-size: 3rem;
+            margin: 0;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0.8;
+        }
+
+        .instruction {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <h1>SAIF</h1>
+    <div class="instruction">المس الشاشة للتحكم في الجاذبية</div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+    const mouse = { x: -100, y: -100, active: false };
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.baseX = this.x;
+            this.baseY = this.y;
+            this.size = Math.random() * 2 + 0.5;
+            // ألوان بين الأزرق والسيان
+            this.color = `hsl(${Math.random() * 40 + 180}, 100%, 70%)`;
+            this.vx = Math.random() * 2 - 1;
+            this.vy = Math.random() * 2 - 1;
+        }
+
+        update() {
+            let dx = mouse.x - this.x;
+            let dy = mouse.y - this.y;
+            let distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < 150 && mouse.active) {
+                // قوة جذب الثقب الأسود
+                let force = (150 - distance) / 150;
+                this.vx += dx * force * 0.2;
+                this.vy += dy * force * 0.2;
+            } else {
+                // العودة للمكان الأصلي ببطء (Physics)
+                this.vx += (this.baseX - this.x) * 0.01;
+                this.vy += (this.baseY - this.y) * 0.01;
+            }
+
+            this.vx *= 0.95; 
+            this.vy *= 0.95;
+            this.x += this.vx;
+            this.y += this.vy;
+        }
+
+        draw() {
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function init() {
+        particles = [];
+        // زيادة عدد النجوم للشاشات الكبيرة
+        const numberOfParticles = (canvas.width * canvas.height) / 1000;
+        for (let i = 0; i < numberOfParticles; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    function animate() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'; 
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+
+    const start = (e) => { mouse.active = true; move(e); };
+    const move = (e) => {
+        mouse.x = e.touches ? e.touches[0].clientX : e.clientX;
+        mouse.y = e.touches ? e.touches[0].clientY : e.clientY;
+    };
+    const end = () => { mouse.active = false; };
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start);
+    canvas.addEventListener('touchmove', move);
+    canvas.addEventListener('touchend', end);
+
+    window.onresize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        init();
+    };
+
+    init();
+    animate();
+</script>
+</body>
+</html>
